@@ -1,0 +1,161 @@
+# Archives SimplerLogger (iPhone app + embedded watch app), signs it for the App
+# Store and uploads it to TestFlight.
+#
+# Runs when:
+# - a version tag like v1.0.1 is pushed. That tag's number becomes the app version
+#   (MARKETING_VERSION), and the build is always uploaded.
+# - "Run workflow" is pressed on the Actions tab. That uses the version in the
+#   project, and the "Upload to TestFlight" box can be unticked for a dry run that
+#   signs and exports without uploading.
+#
+# Signing: Xcode's cloud-managed signing, authenticated with an App Store Connect
+# API key from three repo secrets (ASC_KEY_ID, ASC_ISSUER_ID, ASC_PRIVATE_KEY).
+# The Apple Distribution certificate stays in Apple's cloud, so none is stored here.
+#
+# Build numbers: Xcode picks the next free build number for the version when it
+# uploads (manageAppVersionAndBuildNumber), so they never need bumping by hand.
+name: TestFlight
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: Upload to TestFlight (untick for a dry run that only signs and exports)
+        type: boolean
+        default: true
+
+# One upload at a time; a second run waits instead of cancelling the first.
+concurrency:
+  group: testflight
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  TEAM_ID: 3KR65ZULS9
+  # Tags always upload; manual runs follow the checkbox.
+  DESTINATION: ${{ (github.ref_type == 'tag' || inputs.upload) && 'upload' || 'export' }}
+
+jobs:
+  testflight:
+    name: Archive and upload
+    runs-on: xcode-27
+    timeout-minutes: 60
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      # For a tag like v1.0.1, use 1.0.1 as the app version. Otherwise keep the
+      # project's MARKETING_VERSION.
+      - name: Work out the version
+        id: version
+        run: |
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            version="${GITHUB_REF_NAME#v}"
+            if ! [[ "$version" =~ ^[0-9]+(\.[0-9]+){0,2}$ ]]; then
+              echo "::error::Tag $GITHUB_REF_NAME isn't a version like v1.0 or v1.0.1"
+              exit 1
+            fi
+            echo "override=MARKETING_VERSION=$version" >> "$GITHUB_OUTPUT"
+            echo "App version $version (from tag), destination: $DESTINATION"
+          else
+            echo "App version from the project, destination: $DESTINATION"
+          fi
+
+      # xcodebuild reads the key from a file. It's written to the runner's temp
+      # folder and deleted in the last step, even if the job fails.
+      - name: Write the App Store Connect API key
+        env:
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+        run: |
+          key="$RUNNER_TEMP/AuthKey.p8"
+          printf '%s\n' "$ASC_PRIVATE_KEY" > "$key"
+          chmod 600 "$key"
+          echo "ASC_KEY_PATH=$key" >> "$GITHUB_ENV"
+
+      - name: Archive
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set -o pipefail
+          xcodebuild archive \
+            -project SimplerLogger.xcodeproj \
+            -scheme SimplerLogger \
+            -configuration Release \
+            -destination generic/platform=iOS \
+            -archivePath "$RUNNER_TEMP/SimplerLogger.xcarchive" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$ASC_KEY_PATH" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            DEVELOPMENT_TEAM="$TEAM_ID" \
+            ${{ steps.version.outputs.override }} \
+            2>&1 | tee archive.log \
+            | grep -E --line-buffered '(error|warning):|\*\* ARCHIVE'
+
+      - name: Sign and ${{ env.DESTINATION == 'upload' && 'upload to TestFlight' || 'export (dry run)' }}
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+              <key>method</key><string>app-store-connect</string>
+              <key>destination</key><string>$DESTINATION</string>
+              <key>signingStyle</key><string>automatic</string>
+              <key>teamID</key><string>$TEAM_ID</string>
+              <key>manageAppVersionAndBuildNumber</key><true/>
+              <key>uploadSymbols</key><true/>
+          </dict>
+          </plist>
+          EOF
+          set -o pipefail
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/SimplerLogger.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
+            -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$ASC_KEY_PATH" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            2>&1 | tee export.log \
+            | grep -E --line-buffered '(error|warning):|Upload|Progress|\*\* EXPORT'
+          if [ "$DESTINATION" = upload ]; then
+            echo "Uploaded. The build appears in App Store Connect → TestFlight after Apple finishes processing it (usually 5–30 minutes)."
+          fi
+
+      # When export or upload fails, xcodebuild prints only a one-line error. The
+      # details go to an .xcdistributionlogs folder in the user temp directory.
+      - name: Collect Xcode distribution logs
+        if: failure()
+        run: |
+          mkdir -p distribution-logs
+          for dir in "$(getconf DARWIN_USER_TEMP_DIR)" "${TMPDIR:-/tmp}"; do
+            find "$dir" -maxdepth 1 -name '*.xcdistributionlogs' -exec cp -R {} distribution-logs/ \; 2>/dev/null || true
+          done
+          ls -R distribution-logs | head -20
+
+      - name: Upload logs
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: testflight-logs
+          path: |
+            archive.log
+            export.log
+            distribution-logs
+          retention-days: 7
+
+      - name: Delete the API key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/AuthKey.p8"
