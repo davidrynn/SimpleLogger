@@ -135,6 +135,17 @@ jobs:
             echo "Uploaded. The build appears in App Store Connect → TestFlight after Apple finishes processing it (usually 5–30 minutes)."
           fi
 
+      # When export or upload fails, xcodebuild prints only a one-line error. The
+      # details go to an .xcdistributionlogs folder in the user temp directory.
+      - name: Collect Xcode distribution logs
+        if: failure()
+        run: |
+          mkdir -p distribution-logs
+          for dir in "$(getconf DARWIN_USER_TEMP_DIR)" "${TMPDIR:-/tmp}"; do
+            find "$dir" -maxdepth 1 -name '*.xcdistributionlogs' -exec cp -R {} distribution-logs/ \; 2>/dev/null || true
+          done
+          ls -R distribution-logs | head -20
+
       - name: Upload logs
         if: failure()
         uses: actions/upload-artifact@v7
@@ -143,6 +154,7 @@ jobs:
           path: |
             archive.log
             export.log
+            distribution-logs
           retention-days: 7
 
       - name: Delete the API key
