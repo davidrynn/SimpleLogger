@@ -103,7 +103,7 @@ struct LCDStopwatch: View {
 
 /// One seven-segment digit, slanted forward like a watch's LCD. Bits 0–6 of `segments` are the usual
 /// segments a–g: top, top right, bottom right, bottom, bottom left, top left, middle.
-struct SevenSegmentDigit: Shape {
+private struct SevenSegmentDigit: Shape {
     let segments: UInt8
     static let all: UInt8 = 0x7F
 
@@ -152,7 +152,7 @@ struct SevenSegmentDigit: Shape {
 }
 
 /// The colon between an LCD's digits: two small squares.
-struct LCDColon: Shape {
+private struct LCDColon: Shape {
     func path(in rect: CGRect) -> Path {
         let side = rect.width * 0.8
         var path = Path()
