@@ -8,13 +8,9 @@ import SwiftUI
 /// The counter's window: white digits on dark drums, in a metal bezel. Purely visual, so it's hidden from
 /// VoiceOver; the same number is always in the text next to it.
 struct CountWindow: View {
-    enum Size {
-        case small, large
-    }
-
     /// Digits, such as "0002". Times use `LCDWindow` instead.
     let text: String
-    var size: Size = .small
+    var size: TallyWindowSize = .small
     @ScaledMetric(relativeTo: .body) private var scale: CGFloat = 1
 
     /// "0002": `count` padded to four digits, like a real counter.

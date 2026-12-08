@@ -10,16 +10,10 @@ import SwiftUI
 /// whether a number is a count or a time. Purely visual, so it's hidden from VoiceOver; the same time is always
 /// in the text next to it.
 struct LCDWindow: View {
-    enum Size {
-        /// List rows: hours and minutes ("0:42"), in exactly the footprint of a small `CountWindow`, so names
-        /// line up whichever window a row has.
-        case small
-        /// The counter screen: hours, minutes and seconds ("0:42:00").
-        case large
-    }
-
     let duration: TimeInterval
-    var size: Size = .small
+    /// Small shows hours and minutes ("0:42"), in exactly the footprint of a small `CountWindow`; large shows
+    /// hours, minutes and seconds ("0:42:00").
+    var size: TallyWindowSize = .small
     /// Off for the dim half of a running stopwatch's blink (`LCDStopwatch`).
     var colonLit = true
     @ScaledMetric(relativeTo: .body) private var dynamicScale: CGFloat = 1
@@ -96,7 +90,7 @@ struct LCDWindow: View {
 /// stopwatch. They stay lit with Reduce Motion on.
 struct LCDStopwatch: View {
     let start: Date
-    var size: LCDWindow.Size = .small
+    var size: TallyWindowSize = .small
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
