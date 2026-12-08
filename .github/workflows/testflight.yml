@@ -19,7 +19,6 @@ name: TestFlight
 on:
   push:
     tags: ["v*"]
-    branches: [testflight-workflow] # TEMPORARY: dry-run test, remove before merging
   workflow_dispatch:
     inputs:
       upload:
