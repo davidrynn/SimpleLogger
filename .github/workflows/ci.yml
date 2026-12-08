@@ -1,0 +1,93 @@
+# Builds SimplerLogger (iPhone app + embedded watch app) and runs the unit and
+# UI tests on every pull request and every push to main.
+#
+# Free: GitHub doesn't bill standard hosted runners, macOS included, on public repos.
+# Nothing here signs or uploads the app; that's a separate TestFlight workflow.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# A new push to the same branch or PR cancels the run still going for the old one.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Build and test
+    # GitHub's macOS 27 image with Xcode 27, the same major version used locally.
+    runs-on: xcode-27
+    timeout-minutes: 45
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      # Device names and iOS versions on the image change over time, so pick the
+      # newest iOS runtime instead of hard-coding one. Plain "iPhone <number>"
+      # models win over variants like "iPhone 17 Pro" or "iPhone Duo".
+      - name: Pick an iPhone simulator
+        id: sim
+        run: |
+          udid=$(xcrun simctl list devices available -j | python3 -c '
+          import json, re, sys
+          best = None
+          for runtime, devices in json.load(sys.stdin)["devices"].items():
+              m = re.search(r"iOS-(\d+)-(\d+)", runtime)
+              if not m:
+                  continue
+              version = (int(m[1]), int(m[2]))
+              for d in devices:
+                  if not d["name"].startswith("iPhone"):
+                      continue
+                  plain = re.fullmatch(r"iPhone \d+", d["name"]) is not None
+                  key = (version, plain)
+                  if best is None or key > best[0]:
+                      best = (key, d["udid"], d["name"])
+          if best is None:
+              sys.exit("No iPhone simulator available")
+          print(f"Using {best[2]} (iOS {best[0][0][0]}.{best[0][0][1]})", file=sys.stderr)
+          print(best[1])
+          ')
+          echo "udid=$udid" >> "$GITHUB_OUTPUT"
+
+      # Booting ahead of time keeps the first UI test from timing out while the
+      # simulator cold-boots ("Application ... does not have a process ID").
+      - name: Boot the simulator
+        run: xcrun simctl bootstatus "${{ steps.sim.outputs.udid }}" -b
+
+      # CODE_SIGNING_ALLOWED=NO: simulator builds don't need signing, and the runner
+      # has no Apple account. The tests use an in-memory store, so the missing
+      # CloudKit entitlement doesn't matter.
+      - name: Build and test
+        run: |
+          set -o pipefail
+          xcodebuild test \
+            -project SimplerLogger.xcodeproj \
+            -scheme SimplerLogger \
+            -destination "id=${{ steps.sim.outputs.udid }}" \
+            -resultBundlePath TestResults.xcresult \
+            CODE_SIGNING_ALLOWED=NO \
+            2>&1 | tee xcodebuild.log \
+            | grep -E --line-buffered '(error|warning):|Test (Suite|Case).*(passed|failed|skipped)|✔|✘|\*\* (BUILD|TEST)'
+
+      # Keep the full log and the result bundle (screenshots of failing UI tests)
+      # when something fails. Open the .xcresult in Xcode.
+      - name: Upload test results
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results
+          path: |
+            TestResults.xcresult
+            xcodebuild.log
+          retention-days: 7
