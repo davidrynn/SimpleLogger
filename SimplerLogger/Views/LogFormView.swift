@@ -31,14 +31,13 @@ struct LogFormView: View {
     var body: some View {
         Form {
             Section {
-                TextField("Name", text: $name)
+                // The prompt is an example name. With a prompt the field's title isn't exposed, so VoiceOver
+                // (and the UI tests) would only get the example; the label keeps it "Name".
+                TextField("Name", text: $name, prompt: Text("Water plants, Reading…"))
+                    .accessibilityLabel("Name")
                     .focused($nameFocused)
                     .submitLabel(.done)
                     .onSubmit(done)
-            } footer: {
-                if log == nil {
-                    Text("For example, “Water plants” or “Reading”.")
-                }
             }
             Section {
                 if dynamicTypeSize.isAccessibilitySize {
@@ -54,7 +53,9 @@ struct LogFormView: View {
                     .padding(.vertical, 4)
                 }
             } footer: {
-                Text(timerFooter)
+                if let timerWarning {
+                    Text(timerWarning)
+                }
             }
         }
         .navigationTitle(log == nil ? "New Counter" : "Edit Counter")
@@ -81,14 +82,11 @@ struct LogFormView: View {
         }
     }
 
-    /// Explains the Each tap choice, and warns when turning it off will stop a running timer.
-    private var timerFooter: String {
-        if let log, log.isRunning, !usesTimer {
-            return String(localized: "The timer that's running now will stop when you tap Done.")
-        }
-        return usesTimer
-            ? String(localized: "One tap starts a timer and the next tap stops it.")
-            : String(localized: "Each tap counts it once, with the time.")
+    /// Warns when turning the timer off will stop the one that's running. The choices themselves need no
+    /// explaining, so otherwise there's no footer.
+    private var timerWarning: String? {
+        guard let log, log.isRunning, !usesTimer else { return nil }
+        return String(localized: "The timer that's running now will stop when you tap Done.")
     }
 
     /// Saves through `LogStore` and closes the sheet; on failure the sheet stays open and shows the error.

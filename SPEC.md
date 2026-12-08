@@ -296,7 +296,7 @@ Its fixes are tracked as Phase 3 tasks below.
 Decided 2026-10-21 from the mockups at https://claude.ai/artifact/Yb5R1ejPq85dBnbP8tBFNB.
 - [x] Accents only (not a full metal theme): the one-tap button is a flat, raised metal cap (`TallyCap`), and
   today's count shows in a dark window of white drum digits (`CountWindow`), in `Shared/Tally/` (split one concept per file on 2026-10-25: `TallyCap`, `TallyClick`, `CountWindow`, `TallyIllustration`, `Color+Tally`).
-  On the list, the log screen (big cap at the bottom, window at the top showing the live timer while running),
+  On the list, the log screen (big cap at the bottom, window at the top; timers use an LCD since 2026-12-08),
   first launch (`TallyIllustration`) and the watch rows. Lists, forms, type and dark mode stay system-native.
 - [x] Wording: a log is a **counter**; its button is **Count** (VoiceOver "Count Water plants"); the list is
   **Counters**; New Log is a text **New** button so the only + on screen is the one that counts; the Timer
@@ -332,6 +332,24 @@ Decided 2026-10-21 from the mockups at https://claude.ai/artifact/Yb5R1ejPq85dBn
 - [x] App icon in the tally style (2026-10-26): the flat cap with a + above a window reading "0001", on the accent
   blue. iPhone and watch (parts smaller, clear of the round mask), every size, no alpha. Rendered by
   `scripts/render_app_icon.swift` with the app's own colors. **David:** judge it on the Home Screen.
+- [x] List row reordered to cap · count · name/summary · chevron (2026-12-08, branch `tester-feedback`). A
+  tester found the trailing cap too close to the chevron on small phones, where a near-miss opened the history.
+  The separator starts under the name (`.listRowSeparatorLeading`). Tried an 8 pt hit outset past the cap: iOS
+  already counts taps about 10 pt outside it, and the outset mostly took taps meant for the count window, so it
+  was dropped.
+- [x] Timers show time on an LCD, counts keep the drums (2026-12-08, tester feedback: a timer's window counted
+  starts while the summary said "42m today"). `LCDWindow`: seven-segment digits on a pale grey-green LCD in a
+  plastic bezel, like an old digital watch, so the look says count or time. Stopped: today's total (list H:MM in
+  the small window's exact footprint, counter screen H:MM:SS). Running: the session's time (`LCDStopwatch`), colons
+  blinking each half second (steady with Reduce Motion). Chosen over a time on the drums ("00:42": wider, and
+  read as seconds) and no window on timer rows (left a gap). Mockups compared on an SE simulator.
+- [x] Counter screen's bottom button is the cap alone, centred (2026-12-08, tester: cap + "Count" sat off-centre).
+  VoiceOver still reads `actionLabel`; the empty state says "Tap the button below…".
+- [x] New/Edit Counter (2026-12-08, tester): the name field's prompt is "Water plants, Reading…" (explicit
+  "Name" accessibility label, since a prompt hides the title); the "For example" and Each tap footers are gone,
+  except the warning that turning the timer off stops a running one.
+- [ ] Tester: swiping up from the bottom (Control Center) on the counter screen triggers the cap. Asked which
+  phone, and whether an entry is actually added or only the press click plays. Needs a real device.
 
 ### Phase 6 (after v1): Voice — Siri, Shortcuts and a mic button
 Planned 2026-10-21, not started. Not in the first release. Everything stays on the device, so the privacy label
@@ -369,3 +387,4 @@ different label).
 | 2026-10-22 | Timed the second click from the first touch (0.2 s) instead of the release; removed the long-press menu on list rows. Then: second click waits for the real release (0.2 s minimum), clicks 8 dB quieter (measured against iOS system sounds), cap redrawn with even light for dark mode. Found holding a list cap didn't count (drag-to-reorder took the touch); reorder is now Edit mode only, with a UI test. 23 tests pass (1 skipped). |
 | 2026-10-25 | Split `TallyStyle.swift` into `Shared/Tally/` (5 files) and `Extensions.swift` into `Log+Display`, `Date+DayTitle` and `DateComponentsFormatter+Duration`; code moved unchanged. PR #6 landed on `tally-theme` after #5 had merged, so it reached `main` through #7. 18 unit tests pass, watch builds. |
 | 2026-10-26 | Home Screen name SimplerCounter on iPhone and watch, with David's new bundle IDs (watch companion ID fixed to match); README and site renamed. New tally-style app icon from `scripts/render_app_icon.swift`. CloudKit schema is in Development; Production deploy is next. On-device runs: LLDB was slow/crashing because the iOS 27.0.1 device symbols hadn't finished copying; workaround is Run with "Debug executable" off. |
+| 2026-12-08 | Tester feedback (`Counter UI Feedback.rtf`, not committed). Mocked layouts and timer windows on an iPhone SE simulator; David chose cap · count · name · chevron and an LCD for time. Built on `tester-feedback`: row order, `LCDWindow`, centred bottom cap, New Counter prompt and fewer footers. Measured the cap's tap tolerance (dropped a hit outset). `testDeletingAnEntryAndALogAsksFirst` fails on the iOS 26.5 SE simulator on `main` too. |

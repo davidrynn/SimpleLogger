@@ -12,7 +12,7 @@ struct CountWindow: View {
         case small, large
     }
 
-    /// Digits and colons, such as "0002" or "0:12:48".
+    /// Digits, such as "0002". Times use `LCDWindow` instead.
     let text: String
     var size: Size = .small
     @ScaledMetric(relativeTo: .body) private var scale: CGFloat = 1
@@ -21,12 +21,6 @@ struct CountWindow: View {
     static func countText(_ count: Int) -> String {
         let digits = String(count)
         return String(repeating: "0", count: max(0, 4 - digits.count)) + digits
-    }
-
-    /// "0:12:48": elapsed hours, minutes and seconds.
-    static func timerText(_ interval: TimeInterval) -> String {
-        let seconds = max(0, Int(interval))
-        return String(format: "%d:%02d:%02d", seconds / 3600, seconds / 60 % 60, seconds % 60)
     }
 
     private var drumSize: CGSize {

@@ -45,6 +45,7 @@
 		22CCAA0D283C6DA70015FB43 /* Log+Display.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22CCAA0C283C6DA70015FB43 /* Log+Display.swift */; };
 		3C28A5FB51BAF99840920E91 /* CountWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9A66C18F5E11AD620F69AA5 /* CountWindow.swift */; };
 		46ACEF6688E0E1E5D3A41A73 /* CountWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9A66C18F5E11AD620F69AA5 /* CountWindow.swift */; };
+		47EEA0D5BAED03395D68446C /* LCDWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 250291A9DD433FF60726928F /* LCDWindow.swift */; };
 		73B1E2238FC20BA602B232CD /* Date+DayTitle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65C7F28D70E9EAA5B003A821 /* Date+DayTitle.swift */; };
 		8D45223A87F7C5937E4A897D /* Color+Tally.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C14C2CCBDFDBFD65D52DD0B /* Color+Tally.swift */; };
 		A4458FD2C8D6C0E0092E7583 /* TallyIllustration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FC7A799417B3C706D5C01A8 /* TallyIllustration.swift */; };
@@ -52,6 +53,7 @@
 		B3EFD898CCB4782B338962BB /* TallyClick.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFAC8CF2D22EACAE83072EFD /* TallyClick.swift */; };
 		BDEA7F1AFBB7045E427215D2 /* Date+DayTitle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65C7F28D70E9EAA5B003A821 /* Date+DayTitle.swift */; };
 		C273983835471BF3420851AA /* DateComponentsFormatter+Duration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 415F5FE60489B7666C6CCB2C /* DateComponentsFormatter+Duration.swift */; };
+		D3335CF456EE0D48DE68027D /* LCDWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 250291A9DD433FF60726928F /* LCDWindow.swift */; };
 		EAA23D3E6100C315A980D78E /* DateComponentsFormatter+Duration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 415F5FE60489B7666C6CCB2C /* DateComponentsFormatter+Duration.swift */; };
 		F480F5D7771DD7C24FE44F63 /* Color+Tally.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C14C2CCBDFDBFD65D52DD0B /* Color+Tally.swift */; };
 /* End PBXBuildFile section */
@@ -128,6 +130,7 @@
 		22CCA9EE283ACC800015FB43 /* MainRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainRow.swift; sourceTree = "<group>"; };
 		22CCAA08283ADE850015FB43 /* LogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogView.swift; sourceTree = "<group>"; };
 		22CCAA0C283C6DA70015FB43 /* Log+Display.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Log+Display.swift"; sourceTree = "<group>"; };
+		250291A9DD433FF60726928F /* LCDWindow.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LCDWindow.swift; sourceTree = "<group>"; };
 		3FC7A799417B3C706D5C01A8 /* TallyIllustration.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TallyIllustration.swift; sourceTree = "<group>"; };
 		415F5FE60489B7666C6CCB2C /* DateComponentsFormatter+Duration.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "DateComponentsFormatter+Duration.swift"; sourceTree = "<group>"; };
 		65C7F28D70E9EAA5B003A821 /* Date+DayTitle.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "Date+DayTitle.swift"; sourceTree = "<group>"; };
@@ -289,6 +292,7 @@
 				AFAC8CF2D22EACAE83072EFD /* TallyClick.swift */,
 				A9A66C18F5E11AD620F69AA5 /* CountWindow.swift */,
 				3FC7A799417B3C706D5C01A8 /* TallyIllustration.swift */,
+				250291A9DD433FF60726928F /* LCDWindow.swift */,
 			);
 			path = Tally;
 			sourceTree = "<group>";
@@ -476,6 +480,7 @@
 				1DE74F0881270A13266FE317 /* TallyIllustration.swift in Sources */,
 				C273983835471BF3420851AA /* DateComponentsFormatter+Duration.swift in Sources */,
 				73B1E2238FC20BA602B232CD /* Date+DayTitle.swift in Sources */,
+				D3335CF456EE0D48DE68027D /* LCDWindow.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -499,6 +504,7 @@
 				A4458FD2C8D6C0E0092E7583 /* TallyIllustration.swift in Sources */,
 				EAA23D3E6100C315A980D78E /* DateComponentsFormatter+Duration.swift in Sources */,
 				BDEA7F1AFBB7045E427215D2 /* Date+DayTitle.swift in Sources */,
+				47EEA0D5BAED03395D68446C /* LCDWindow.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
