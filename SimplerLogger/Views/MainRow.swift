@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-/// A row in the main list: the counter's name, a summary or live timer, today's count, and its one-tap button.
+/// A row in the main list: its one-tap button, today's count or time, then the counter's name and a summary or live timer.
 struct MainRow: View {
     let log: Log
     /// Hides the button in edit mode, so a stray tap there can't log anything.
@@ -18,6 +18,17 @@ struct MainRow: View {
 
     var body: some View {
         HStack(spacing: 14) {
+            // Leading, as far as it can be from the disclosure chevron, so a near-miss doesn't open the
+            // history. The count sits beside it, so the press and its result read together.
+            if !isEditing {
+                LogActionButton(log: log, action: action)
+            }
+
+            // At accessibility sizes the name needs the room; the summary already says the count or time.
+            if !dynamicTypeSize.isAccessibilitySize {
+                window
+            }
+
             VStack(alignment: .leading, spacing: 2) {
                 Text(log.name)
                     .font(.body)
@@ -33,17 +44,21 @@ struct MainRow: View {
             }
             .font(.subheadline)
             .frame(maxWidth: .infinity, alignment: .leading)
-
-            // At accessibility sizes the name needs the room; the summary already says the count.
-            if !dynamicTypeSize.isAccessibilitySize {
-                CountWindow(text: CountWindow.countText(log.entries(onSameDayAs: .now).count))
-            }
-
-            if !isEditing {
-                LogActionButton(log: log, action: action)
-            }
+            // The list starts the separator at the row's first text, which would be the count's digits.
+            .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
         }
         .padding(.vertical, 4)
+    }
+
+    /// Today's count on the tally drums; for a timer, an LCD with today's total time, or the running session's.
+    @ViewBuilder private var window: some View {
+        if let running = log.runningEntry {
+            LCDStopwatch(start: running.start)
+        } else if log.usesIntervals {
+            LCDWindow(duration: log.entries(onSameDayAs: .now).totalDuration)
+        } else {
+            CountWindow(text: CountWindow.countText(log.entries(onSameDayAs: .now).count))
+        }
     }
 }
 

@@ -103,12 +103,15 @@ No account or sign-in is needed. Tap "Make Your First Counter", name it, and tap
 
 They use the Debug-only sample data (`-SeedSampleData`). To regenerate the iPhone set
 after a UI change (on an iPhone 17 Pro Max simulator, light mode, status bar set to the
-current time so it matches the sample entries):
+current time so it matches the sample entries, and Reduce Motion on so a running timer's
+blinking colons are captured lit). On a fresh simulator, open the New Counter sheet once by
+hand first: the keyboard's one-time "slide to type" tip otherwise covers the last screenshot.
 
 ```sh
 SIM=<iPhone 17 Pro Max simulator UDID>
 OUT="$PWD/docs/app-store/screenshots/iphone-6.9"
 xcrun simctl boot $SIM; xcrun simctl ui $SIM appearance light
+xcrun simctl spawn $SIM defaults write com.apple.Accessibility ReduceMotionEnabled -bool true
 xcrun simctl status_bar $SIM override --time "$(date +%-I:%M)" --batteryState charged \
   --batteryLevel 100 --cellularMode active --cellularBars 4 --wifiBars 3 --dataNetwork wifi
 TEST_RUNNER_SCREENSHOT_DIR="$OUT" xcodebuild test -project SimplerLogger.xcodeproj \

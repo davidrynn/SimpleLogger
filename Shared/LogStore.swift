@@ -156,6 +156,9 @@ extension LogStore {
         let walk = try createLog(named: "Walk", usesIntervals: true)
         try startInterval(in: walk, at: now.addingTimeInterval(-28 * 3_600))
         try stopInterval(in: walk, at: now.addingTimeInterval(-27.25 * 3_600))
+        // A finished timer today too, so a stopped timer's window has a total to show.
+        try startInterval(in: walk, at: now.addingTimeInterval(-3 * 3_600))
+        try stopInterval(in: walk, at: now.addingTimeInterval(-3 * 3_600 + 42 * 60))
     }
 }
 #endif
